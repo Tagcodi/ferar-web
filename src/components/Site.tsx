@@ -1,34 +1,49 @@
 import Link from "next/link";
-import { BrandLockup } from "./Brand";
+import { Menu } from "lucide-react";
+import { BrandLockup, Wordmark } from "./Brand";
+import { MotionRoot } from "./Motion";
 
 const nav = [
-  { href: "/", label: "Home" },
-  { href: "/customer", label: "Customers" },
-  { href: "/rider", label: "Riders" },
+  { href: "/customer", label: "Send" },
+  { href: "/rider", label: "Ride with Tolo" },
   { href: "/business", label: "Business" },
   { href: "/safety", label: "Safety" },
   { href: "/support", label: "Support" },
 ];
 
+export const buttonPrimary =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-[14px] bg-primary px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 ease-brand hover:bg-primary-press active:scale-[0.98]";
+export const buttonQuiet =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-[14px] border border-line-strong bg-raised px-6 text-[15px] font-semibold text-ink transition-[border-color,transform] duration-150 ease-brand hover:border-ink/30 active:scale-[0.98]";
+
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-canvas/82 backdrop-blur-2xl">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
-        <BrandLockup compact />
-        <nav className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1 lg:flex">
+    <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 sm:px-8">
+        <BrandLockup />
+        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-full px-4 py-2 text-sm font-semibold text-muted transition hover:bg-white/[0.06] hover:text-ink">
+            <Link key={item.href} href={item.href} className="text-sm font-medium text-ink-2 transition-colors duration-150 hover:text-ink">
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <Link href="https://feraradmin.tagcodi.com" className="hidden rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent/50 hover:text-accent sm:inline-flex">
-            Admin
+        <div className="flex items-center gap-2">
+          <Link href="/#download" className="inline-flex h-10 items-center rounded-[12px] bg-primary px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-press">
+            Get the app
           </Link>
-          <Link href="/support" className="rounded-full bg-accent px-5 py-2 text-sm font-black text-accent-ink shadow-[0_0_30px_rgba(245,197,24,.22)] transition hover:scale-[1.02]">
-            Get started
-          </Link>
+          <details className="group relative lg:hidden">
+            <summary aria-label="Menu" className="grid size-10 cursor-pointer list-none place-items-center rounded-[12px] border border-line-strong text-ink [&::-webkit-details-marker]:hidden">
+              <Menu size={18} strokeWidth={1.5} />
+            </summary>
+            <nav aria-label="Mobile" className="absolute right-0 top-12 grid w-56 gap-1 rounded-2xl border border-line bg-raised p-2 shadow-[0_12px_32px_rgba(20,17,43,0.12)]">
+              {nav.map((item) => (
+                <Link key={item.href} href={item.href} className="rounded-[10px] px-3 py-2 text-sm font-medium text-ink-2 hover:bg-sunk hover:text-ink">
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </details>
         </div>
       </div>
     </header>
@@ -37,21 +52,24 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-[#070708]">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1.2fr_2fr]">
+    <footer className="border-t border-line bg-paper">
+      <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:px-8 lg:grid-cols-[1.2fr_2fr]">
         <div>
-          <BrandLockup />
-          <p className="mt-5 max-w-sm text-sm leading-6 text-muted">
-            Ferar is a delivery and mobility platform built for Ethiopia: fast dispatch, live tracking, rider operations, and reliable city logistics.
+          <Wordmark className="h-8 w-auto" />
+          <p className="mt-4 max-w-xs text-sm leading-6 text-mist">
+            On-demand delivery across Addis Ababa. <span className="font-ethiopic">ቶሎ</span> means quickly.
           </p>
         </div>
-        <div className="grid gap-8 sm:grid-cols-3">
-          <FooterColumn title="Product" links={[['Customers','/customer'],['Riders','/rider'],['Business','/business']]} />
-          <FooterColumn title="Trust" links={[['Safety','/safety'],['Support','/support'],['API status','https://ferarapi.tagcodi.com/api/v1/health']]} />
-          <FooterColumn title="Platforms" links={[['Admin dashboard','https://feraradmin.tagcodi.com'],['Public site','/'],['Contact','/support']]} />
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <FooterColumn title="Tolo" links={[["Send with Tolo", "/customer"], ["Ride with Tolo", "/rider"], ["Tolo Business", "/business"]]} />
+          <FooterColumn title="Help" links={[["Safety", "/safety"], ["Support", "/support"]]} />
+          <FooterColumn title="Team" links={[["Tolo Ops sign in", "https://feraradmin.tagcodi.com"]]} />
         </div>
       </div>
-      <div className="border-t border-white/10 px-5 py-5 text-center text-xs text-muted">© 2026 Ferar. Built for Addis Ababa and beyond.</div>
+      <div className="mx-auto flex max-w-7xl justify-between border-t border-line px-6 py-6 text-xs text-mist sm:px-8">
+        <span>© 2026 Tolo</span>
+        <span>Addis Ababa</span>
+      </div>
     </footer>
   );
 }
@@ -59,30 +77,28 @@ export function SiteFooter() {
 function FooterColumn({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <h3 className="text-sm font-black uppercase tracking-[0.22em] text-ink">{title}</h3>
-      <div className="mt-4 grid gap-3">
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
+      <ul className="mt-4 grid gap-3">
         {links.map(([label, href]) => (
-          <Link key={label} href={href} className="text-sm text-muted transition hover:text-accent">{label}</Link>
+          <li key={label}>
+            <Link href={href} className="text-sm text-mist transition-colors duration-150 hover:text-ink">{label}</Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
 
 export function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <MotionRoot>
       <SiteHeader />
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
       <SiteFooter />
-    </>
+    </MotionRoot>
   );
 }
 
-export function SectionBadge({ children }: { children: React.ReactNode }) {
-  return <div className="inline-flex rounded-full border border-accent/25 bg-accent/10 px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-accent">{children}</div>;
-}
-
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-[2rem] border border-white/10 bg-white/[0.035] p-6 shadow-[0_24px_80px_rgba(0,0,0,.28)] ${className}`}>{children}</div>;
+export function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="text-sm font-medium text-primary">{children}</p>;
 }

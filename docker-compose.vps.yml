@@ -1,6 +1,6 @@
 services:
   ferar-web:
-    image: ghcr.io/menasehk13/ferar-web:latest
+    image: ghcr.io/tagcodi/ferar-web:latest
     restart: unless-stopped
     environment:
       NODE_ENV: production

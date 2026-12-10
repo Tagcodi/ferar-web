@@ -1,31 +1,37 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import localFont from "next/font/local";
+import { Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+const jakarta = localFont({
+  src: "./PlusJakartaSans.ttf",
+  weight: "200 800",
+  variable: "--font-jakarta",
+});
+
+const ethiopic = Noto_Sans_Ethiopic({
+  subsets: ["ethiopic"],
+  weight: ["400", "500", "600"],
+  variable: "--font-noto-ethiopic",
 });
 
 export const metadata: Metadata = {
-  title: "Ferar — Ride with Confidence",
+  title: "Tolo — Anything, across Addis. Fast.",
   description:
-    "Ferar connects riders and drivers for safe, fast, and affordable rides. Download the app today.",
+    "Send packages, food, groceries and documents across Addis Ababa, and follow your Tolo rider live on the map.",
   openGraph: {
-    title: "Ferar — Ride with Confidence",
-    description: "Safe, fast, and affordable rides at your fingertips.",
+    title: "Tolo — Anything, across Addis. Fast.",
+    description: "On-demand delivery across Addis Ababa with live rider tracking.",
     type: "website",
   },
-  icons: { icon: "/ferar-logo.png" },
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${poppins.variable} h-full`}>
-      <body className="min-h-full flex flex-col antialiased">{children}</body>
+    <html lang="en" className={`${jakarta.variable} ${ethiopic.variable} h-full`}>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

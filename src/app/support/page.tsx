@@ -1,7 +1,32 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/Sections";
-import { Card, PageShell } from "@/components/Site";
+import { PageShell } from "@/components/Site";
+
+const routes = [
+  { title: "Customers", text: "Questions about a delivery, a payment or your wallet. Keep your delivery code ready.", href: "/customer", cta: "Sending with Tolo" },
+  { title: "Riders", text: "Help with signing up, going online, payouts or a job in progress.", href: "/rider", cta: "Riding with Tolo" },
+  { title: "Businesses", text: "Regular deliveries for a shop, restaurant or office, and a demo of Tolo Business.", href: "/business", cta: "Tolo Business" },
+  { title: "Tolo Ops team", text: "Operations staff sign in to the dashboard to monitor deliveries and riders.", href: "https://feraradmin.tagcodi.com", cta: "Open Tolo Ops" },
+];
 
 export default function SupportPage() {
-  return <PageShell><PageHero badge="Support" title="Need Ferar support or a demo?" text="Use this page as the public contact and onboarding surface for customers, riders, businesses, and operators." /><section className="bg-[#09090A] py-20"><div className="mx-auto grid max-w-5xl gap-5 px-5 sm:px-8 md:grid-cols-2"><Card><h2 className="text-2xl font-black text-ink">Operations dashboard</h2><p className="mt-4 text-sm leading-7 text-muted">Open the live admin dashboard for internal operations and monitoring.</p><Link className="mt-6 inline-flex rounded-2xl bg-accent px-5 py-3 text-sm font-black text-accent-ink" href="https://feraradmin.tagcodi.com">Open admin</Link></Card><Card><h2 className="text-2xl font-black text-ink">API health</h2><p className="mt-4 text-sm leading-7 text-muted">Check the production API health endpoint and platform readiness.</p><Link className="mt-6 inline-flex rounded-2xl border border-white/10 px-5 py-3 text-sm font-black text-ink" href="https://ferarapi.tagcodi.com/api/v1/health">Check API</Link></Card></div></section></PageShell>;
+  return (
+    <PageShell>
+      <PageHero badge="Support" title="Help with Tolo" text="Tell us who you are and we will point you to the right place." />
+      <section className="mx-auto max-w-7xl px-6 pb-24 sm:px-8">
+        <div className="grid gap-4 md:grid-cols-2">
+          {routes.map((r) => (
+            <Link key={r.title} href={r.href} className="group rounded-[24px] bg-raised p-8 ring-1 ring-line transition-shadow duration-150 hover:ring-line-strong">
+              <h2 className="text-xl font-semibold text-ink">{r.title}</h2>
+              <p className="mt-3 text-[15px] leading-7 text-ink-2">{r.text}</p>
+              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                {r.cta} <ArrowRight size={16} strokeWidth={1.5} className="transition-transform duration-150 group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </PageShell>
+  );
 }
