@@ -60,10 +60,9 @@ export function SiteFooter() {
             On-demand delivery across Addis Ababa. <span className="font-ethiopic">ቶሎ</span> means quickly.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-8">
           <FooterColumn title="Tolo" links={[["Send with Tolo", "/customer"], ["Ride with Tolo", "/rider"], ["Tolo Business", "/business"]]} />
           <FooterColumn title="Help" links={[["Safety", "/safety"], ["Support", "/support"]]} />
-          <FooterColumn title="Team" links={[["Tolo Ops sign in", "https://feraradmin.tagcodi.com"]]} />
         </div>
       </div>
       <div className="mx-auto flex max-w-7xl justify-between border-t border-line px-6 py-6 text-xs text-mist sm:px-8">
