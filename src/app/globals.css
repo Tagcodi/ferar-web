@@ -1,22 +1,42 @@
 @import "tailwindcss";
 
+/* Tolo brand kit: brand/BRAND.md */
 :root {
-  --canvas: #0A0A0B;
-  --accent: #F5C518;
-  --ink: #F4F4F5;
-  --muted: #8A8A92;
-  --line: #1C1C20;
-  --surface: #0F0F12;
+  --paper: #F6F4EE;
+  --raised: #FFFFFF;
+  --sunk: #EEEBE3;
+  --night: #14112B;
+  --night-2: #1E1A3A;
+  --ink: #14112B;
+  --ink-2: #4A4760;
+  --mist: #6F6C80;
+  --primary: #5B3DF5;
+  --primary-press: #4B2FE0;
+  --lavender: #E9E4FF;
+  --lime: #C8F560;
+  --line: rgba(20, 17, 43, 0.08);
+  --line-strong: rgba(20, 17, 43, 0.14);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-canvas: var(--canvas);
-  --color-accent: var(--accent);
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-sunk: var(--sunk);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
   --color-ink: var(--ink);
-  --color-muted: var(--muted);
+  --color-ink-2: var(--ink-2);
+  --color-mist: var(--mist);
+  --color-primary: var(--primary);
+  --color-primary-press: var(--primary-press);
+  --color-lavender: var(--lavender);
+  --color-lime: var(--lime);
   --color-line: var(--line);
-  --color-surface: var(--surface);
-  --font-sans: var(--font-poppins);
+  --color-line-strong: var(--line-strong);
+  --font-sans: var(--font-jakarta), var(--font-noto-ethiopic), system-ui, sans-serif;
+  --font-ethiopic: var(--font-noto-ethiopic);
+  --ease-brand: var(--ease);
 }
 
 html {
@@ -24,26 +44,18 @@ html {
 }
 
 body {
-  background: var(--canvas);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-family: var(--font-jakarta), var(--font-noto-ethiopic), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-18px); }
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
-@keyframes pulse-ring {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(1.6); opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
-
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.float { animation: float 5s ease-in-out infinite; }
-.pulse-ring { animation: pulse-ring 2s ease-out infinite; }
-.fade-up { animation: fade-up 0.6s ease-out forwards; }
