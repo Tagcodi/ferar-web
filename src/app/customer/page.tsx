@@ -2,5 +2,17 @@ import { FeatureList, PageCta, PageHero } from "@/components/Sections";
 import { PageShell } from "@/components/Site";
 
 export default function CustomerPage() {
-  return <PageShell><PageHero badge="Send with Tolo" title="Send anything across Addis and watch it arrive" text="Tolo gives customers a simple way to request delivery, see transparent pricing, track riders live, and manage every order from pickup to proof of delivery." /><FeatureList items={[{title:"Fast booking",text:"A clear delivery flow with pickup, dropoff, package details, price estimate, and confirmation."},{title:"Live tracking",text:"Customers can follow the rider movement in real time and stay updated through every delivery status."},{title:"Wallet ready",text:"Payments, promos, refunds, and receipts are designed into the core platform experience."}]} /><PageCta /></PageShell>;
+  return (
+    <PageShell>
+      <PageHero badge="Send with Tolo" title="Send anything across Addis and watch it arrive" text="Set pickup and drop-off, see the price, and a Tolo rider is on the way. You follow every street until it reaches the door." />
+      <FeatureList
+        items={[
+          { title: "The price first", text: "The fare in birr is on screen before you book, so you know exactly what you pay." },
+          { title: "Live to the door", text: "Your rider moves on the map in real time, with an arrival time that updates as they ride." },
+          { title: "Handed over with a code", text: "Every delivery has its own code, so it ends up with the right person. Pay from your Tolo wallet." },
+        ]}
+      />
+      <PageCta />
+    </PageShell>
+  );
 }

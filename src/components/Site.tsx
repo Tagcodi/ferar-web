@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { BrandLockup, Wordmark } from "./Brand";
-import { MotionRoot } from "./Motion";
+import { MotionRoot, ScrollProgress } from "./Motion";
 
 const nav = [
   { href: "/customer", label: "Send" },
@@ -92,6 +92,7 @@ function FooterColumn({ title, links }: { title: string; links: [string, string]
 export function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionRoot>
+      <ScrollProgress />
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />

@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
 import { LiveDot } from "./Brand";
@@ -20,21 +20,33 @@ export function DeliveryCard() {
   const pathRef = useRef<SVGPathElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  // 0 at pickup, 1 at the door; drives the rider, the travelled line, the ETA and the status
+  const t = useMotionValue(0);
+  const eta = useTransform(t, (v): string => (v >= 0.995 ? "Arrived" : `${Math.max(1, Math.ceil(14 * (1 - v)))} min`));
+  const status = useTransform(t, (v): string => (v >= 0.995 ? "Delivered in Piassa" : "On the way to Piassa"));
 
   useEffect(() => {
     const path = pathRef.current;
     if (!path) return;
     const total = path.getTotalLength();
-    const place = (t: number) => {
-      const p = path.getPointAtLength(total * t);
+    const place = (v: number) => {
+      const p = path.getPointAtLength(total * v);
       x.set(p.x);
       y.set(p.y);
     };
-    if (reduce) return place(RIDER_AT);
+    const off = t.on("change", place);
+    if (reduce) {
+      t.set(RIDER_AT);
+      place(RIDER_AT);
+      return off;
+    }
     place(0);
-    const run = animate(0, RIDER_AT, { delay: 1.1, duration: 2.4, ease, onUpdate: place });
-    return () => run.stop();
-  }, [reduce, x, y]);
+    const run = animate(t, [0, 1, 1], { delay: 0.8, duration: 9, times: [0, 0.82, 1], ease: ["easeInOut", "linear"], repeat: Infinity });
+    return () => {
+      run.stop();
+      off();
+    };
+  }, [reduce, t, x, y]);
 
   return (
     <div className="rounded-[28px] bg-raised p-3 shadow-[0_1px_0_rgba(20,17,43,0.04),0_24px_64px_-24px_rgba(20,17,43,0.28)] ring-1 ring-line">
@@ -46,19 +58,22 @@ export function DeliveryCard() {
           <g stroke="#FFFFFF" strokeLinecap="round" fill="none">
             {streets.map((d, i) => <path key={d} d={d} strokeWidth={i < 3 ? 14 : 8} />)}
           </g>
-          <path d={ROUTE} fill="none" stroke="#5B3DF5" strokeOpacity="0.14" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
           <motion.path
             ref={pathRef}
             d={ROUTE}
             fill="none"
             stroke="#5B3DF5"
+            strokeOpacity="0.22"
             strokeWidth="5"
+            strokeDasharray="1 10"
             strokeLinecap="round"
             strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 1.2, delay: 0.3, ease }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.3, ease }}
           />
+          {/* the part already ridden */}
+          <motion.path d={ROUTE} fill="none" stroke="#5B3DF5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" style={{ pathLength: t }} />
           {/* pickup */}
           <circle cx="64" cy="236" r="9" fill="#FFFFFF" stroke="#14112B" strokeWidth="4" />
           {/* drop-off: the "o" from the logo */}
@@ -66,6 +81,14 @@ export function DeliveryCard() {
           <circle cx="340" cy="76" r="6" fill="#C8F560" />
           {/* rider */}
           <motion.g style={{ x, y }}>
+            {/* always rendered so server and client markup match; only the animation depends on reduced motion */}
+            <motion.circle
+              r="13"
+              fill="#5B3DF5"
+              initial={{ scale: 1, opacity: 0 }}
+              animate={reduce ? { opacity: 0 } : { scale: [1, 2.4], opacity: [0.35, 0] }}
+              transition={{ duration: 1.6, repeat: reduce ? 0 : Infinity, ease: "easeOut" }}
+            />
             <circle r="13" fill="#5B3DF5" stroke="#FFFFFF" strokeWidth="4" />
           </motion.g>
           <g fontFamily="inherit" fontSize="14" fontWeight="500" fill="#4A4760">
@@ -79,14 +102,14 @@ export function DeliveryCard() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-medium text-ink">
             <LiveDot />
-            On the way to Piassa
+            <motion.span>{status}</motion.span>
           </div>
           <span className="text-xs text-mist">TL-4821</span>
         </div>
         <div className="mt-4 flex items-end justify-between">
           <div>
-            <div className="text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">12 min</div>
-            <div className="mt-2 text-sm text-mist">Arrives around 11:08</div>
+            <motion.div className="text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">{eta}</motion.div>
+            <div className="mt-2 text-sm text-mist">Live arrival time</div>
           </div>
           <div className="text-right">
             <div className="text-lg font-semibold text-ink tabular-nums">ETB 145</div>

@@ -2,5 +2,17 @@ import { FeatureList, PageCta, PageHero } from "@/components/Sections";
 import { PageShell } from "@/components/Site";
 
 export default function RiderPage() {
-  return <PageShell><PageHero badge="Tolo Rider" title="A work app built for riders on the move" text="The rider experience is built around availability, job matching, navigation context, status updates, earnings, and safety while working across Addis Ababa." /><FeatureList items={[{title:"Go online",text:"Riders can control availability and share accurate location only when they are working."},{title:"Accept jobs",text:"New delivery requests are presented clearly with pickup, dropoff, payout, and delivery status."},{title:"Track earnings",text:"Wallet and payout views help riders understand completed work and expected earnings."}]} /><PageCta /></PageShell>;
+  return (
+    <PageShell>
+      <PageHero badge="Tolo Rider" title="Earn by delivering across Addis, on your own hours" text="Go online when you want to work, take the jobs that suit you, and see what you have earned as you go." />
+      <FeatureList
+        items={[
+          { title: "Your hours", text: "Go online when you are ready to ride and offline when you are done. Your location is shared only while you work." },
+          { title: "Know before you accept", text: "Every job shows pickup, drop-off and your payout before you say yes." },
+          { title: "Earnings in view", text: "Follow completed deliveries, your balance and payouts right in the Tolo Rider app." },
+        ]}
+      />
+      <PageCta />
+    </PageShell>
+  );
 }

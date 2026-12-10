@@ -1,12 +1,17 @@
-import { Download, Hero, HowItWorks, Sendables } from "@/components/Sections";
+import { AreaMarquee, Download, FaqSection, Hero, HowItWorks, SafetyBand, Sendables, WaysIn } from "@/components/Sections";
 import { PageShell } from "@/components/Site";
+import { TrackingStory } from "@/components/Tracking";
 
 export default function Home() {
   return (
     <PageShell>
       <Hero />
+      <AreaMarquee />
       <Sendables />
-      <HowItWorks />
+      <TrackingStory fallback={<HowItWorks />} />
+      <SafetyBand />
+      <WaysIn />
+      <FaqSection />
       <Download />
     </PageShell>
   );
