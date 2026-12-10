@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, FileText, KeyRound, MapPin, Package, ShoppingBasket, Tag, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, FileText, Headset, KeyRound, MapPin, Package, ShoppingBasket, Tag, UtensilsCrossed } from "lucide-react";
 import { LiveDot, Wordmark } from "./Brand";
 import { DeliveryCard } from "./DeliveryCard";
-import { Reveal } from "./Motion";
+import { Faq } from "./Faq";
+import { Headline, Parallax, Reveal } from "./Motion";
+import { steps } from "./steps";
 import { buttonPrimary, buttonQuiet, Eyebrow } from "./Site";
 
 /* ─── Home ───────────────────────────────────────────────────────────────── */
@@ -10,26 +12,41 @@ import { buttonPrimary, buttonQuiet, Eyebrow } from "./Site";
 export function Hero() {
   return (
     <section className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-12 px-6 py-16 sm:px-8 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-20">
-      <Reveal>
-        <p className="flex items-center gap-2 text-sm font-medium text-ink-2">
-          <LiveDot /> Delivering across Addis Ababa
-        </p>
-        <h1 className="mt-6 text-[44px] font-bold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[64px] lg:text-[76px]">
-          Anything, across Addis. <span className="text-primary">Fast.</span>
-        </h1>
-        <p className="mt-6 max-w-lg text-lg leading-8 text-ink-2">
-          Packages, food, groceries and documents, picked up by a Tolo rider you follow live on the map until it reaches the door.
-        </p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="#download" className={buttonPrimary}>Get the app</Link>
-          <Link href="/business" className={buttonQuiet}>Send for your business</Link>
-        </div>
-        <p className="mt-10 text-sm text-mist">
-          <span className="font-ethiopic text-lg text-ink">ቶሎ</span>&ensp;tolo, Amharic for quickly
-        </p>
-      </Reveal>
-      <Reveal delay={0.1}>
-        <DeliveryCard />
+      <div>
+        <Reveal>
+          <p className="flex items-center gap-2 text-sm font-medium text-ink-2">
+            <span className="relative flex">
+              <span aria-hidden className="ping absolute inset-0 rounded-full bg-lime" />
+              <LiveDot />
+            </span>
+            Delivering across Addis Ababa
+          </p>
+        </Reveal>
+        <Headline
+          text="Anything, across Addis."
+          accent="Fast."
+          className="mt-6 text-[44px] font-bold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[64px] lg:text-[76px]"
+        />
+        <Reveal delay={0.55}>
+          <p className="mt-6 max-w-lg text-lg leading-8 text-ink-2">
+            Packages, food, groceries and documents, picked up by a Tolo rider you follow live on the map until it reaches the door.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link href="#download" className={buttonPrimary}>Get the app</Link>
+            <Link href="/business" className={buttonQuiet}>Send for your business</Link>
+          </div>
+          <p className="mt-10 text-sm text-mist">
+            <span className="font-ethiopic text-lg text-ink">ቶሎ</span>&ensp;tolo, Amharic for quickly
+          </p>
+        </Reveal>
+      </div>
+      <Reveal delay={0.2} className="relative">
+        {/* soft Jacaranda and lime shapes behind the card, echoing the logo's dot */}
+        <div aria-hidden className="absolute -right-6 -top-6 size-40 rounded-full bg-lavender sm:-right-10 sm:-top-10 sm:size-56" />
+        <div aria-hidden className="absolute -bottom-5 -left-5 size-20 rounded-full bg-lime/70" />
+        <Parallax distance={30} className="relative">
+          <DeliveryCard />
+        </Parallax>
       </Reveal>
     </section>
   );
@@ -56,12 +73,16 @@ export function Sendables() {
           <Eyebrow>What you can send</Eyebrow>
           <h2 className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[44px]">If a rider can carry it, Tolo can bring it</h2>
         </Reveal>
-        <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-x-8">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {sendables.map(({ icon: Icon, title, text }, i) => (
-            <Reveal key={title} delay={i * 0.05} className="border-t border-line-strong pt-6">
-              <Icon size={20} strokeWidth={1.5} className="text-ink-2" />
-              <h3 className="mt-6 text-lg font-semibold text-ink">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-mist">{text}</p>
+            <Reveal key={title} delay={i * 0.06}>
+              <div className="group h-full rounded-[24px] bg-paper p-6 ring-1 ring-line transition-[transform,box-shadow] duration-300 ease-brand hover:-translate-y-1 hover:shadow-[0_20px_40px_-24px_rgba(20,17,43,0.35)]">
+                <span className="grid size-11 place-items-center rounded-[14px] bg-raised text-ink-2 ring-1 ring-line transition-colors duration-300 group-hover:bg-primary group-hover:text-white group-hover:ring-primary">
+                  <Icon size={20} strokeWidth={1.5} />
+                </span>
+                <h3 className="mt-8 text-lg font-semibold text-ink">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mist">{text}</p>
+              </div>
             </Reveal>
           ))}
         </div>
@@ -81,13 +102,7 @@ export function Sendables() {
   );
 }
 
-const steps = [
-  { title: "Set pickup and drop-off", text: "Type a place or drop a pin on the map." },
-  { title: "Check the price and book", text: "The fare is shown up front. Pay from your Tolo wallet." },
-  { title: "A rider collects it", text: "A nearby Tolo rider accepts and heads to the pickup." },
-  { title: "Follow it to the door", text: "Track the ride live and hand over with the delivery code." },
-];
-
+/** Static "How it works": shown instead of the pinned phone story when reduced motion is on. */
 export function HowItWorks() {
   return (
     <section id="how-it-works" className="mx-auto grid max-w-7xl gap-16 px-6 py-24 sm:px-8 lg:grid-cols-[1fr_440px] lg:items-center">
@@ -114,7 +129,7 @@ export function HowItWorks() {
         </ol>
       </div>
       <Reveal delay={0.1}>
-        <RiderPanel />
+        <DeliveryCard />
       </Reveal>
     </section>
   );
@@ -127,12 +142,12 @@ function RiderPanel() {
     "Follow your earnings and payouts in the app",
   ];
   return (
-    <div className="rounded-[28px] bg-night p-8 text-white">
+    <div className="flex h-full flex-col rounded-[28px] bg-night p-8 text-white">
       <div className="flex items-center gap-2 text-sm text-white/70">
         <LiveDot className="ring-white/20" /> Tolo Rider
       </div>
       <h3 className="mt-6 text-[28px] font-semibold leading-tight tracking-[-0.02em]">Earn by delivering across Addis, on your own hours</h3>
-      <ul className="mt-8 grid gap-4 border-t border-white/10 pt-6">
+      <ul className="mt-8 grid flex-1 content-start gap-4 border-t border-white/10 pt-6">
         {points.map((p) => (
           <li key={p} className="flex gap-3 text-[15px] leading-6 text-white/80">
             <span className="mt-2.5 h-px w-3 shrink-0 bg-lime" />
@@ -140,7 +155,7 @@ function RiderPanel() {
           </li>
         ))}
       </ul>
-      <Link href="/rider" className="mt-10 inline-flex h-12 items-center gap-2 rounded-[14px] bg-white px-6 text-[15px] font-semibold text-night transition-[background-color,transform] duration-150 ease-brand hover:bg-lavender active:scale-[0.98]">
+      <Link href="/rider" className="mt-10 inline-flex self-start h-12 items-center gap-2 rounded-[14px] bg-white px-6 text-[15px] font-semibold text-night transition-[background-color,transform] duration-150 ease-brand hover:bg-lavender active:scale-[0.98]">
         Become a rider <ArrowRight size={16} strokeWidth={1.5} />
       </Link>
     </div>
@@ -171,7 +186,7 @@ export function Download() {
               </a>
             </div>
           </Reveal>
-          <Reveal delay={0.1} className="hidden lg:block">
+          <Reveal delay={0.1} className="hidden lg:block [&_svg]:-rotate-6 [&_svg]:transition-transform [&_svg]:duration-500 [&_svg]:ease-brand hover:[&_svg]:rotate-0 hover:[&_svg]:scale-105">
             {/* the app icon from brand/logo/tolo-icon.svg, at scale */}
             <svg viewBox="0 0 1024 1024" className="size-64 rounded-[56px] shadow-[0_24px_48px_-16px_rgba(20,17,43,0.5)]" aria-hidden>
               <rect width="1024" height="1024" rx="228" fill="#14112B" />
@@ -186,6 +201,126 @@ export function Download() {
           </Reveal>
         </div>
       </div>
+    </section>
+  );
+}
+
+const areas = [
+  ["ቦሌ", "Bole"], ["ፒያሳ", "Piassa"], ["ካዛንቺስ", "Kazanchis"], ["መገናኛ", "Megenagna"], ["ሳርቤት", "Sarbet"], ["ሜክሲኮ", "Mexico"],
+  ["አራት ኪሎ", "Arat Kilo"], ["ስድስት ኪሎ", "Sidist Kilo"], ["ለቡ", "Lebu"], ["ገርጂ", "Gerji"], ["አያት", "Ayat"],
+];
+
+/** Endless strip of Addis neighbourhoods; CSS-driven, stops for reduced motion. */
+export function AreaMarquee() {
+  const row = (hidden: boolean) => (
+    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {areas.map(([am, en]) => (
+        <li key={en} className="flex items-center gap-3 pr-12 text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">
+          <span className="font-ethiopic text-base font-medium text-mist">{am}</span>
+          {en}
+          <span aria-hidden className="ml-9 size-2 rounded-full bg-primary/30" />
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section aria-label="Neighbourhoods across Addis" className="marquee-mask overflow-hidden border-y border-line bg-raised py-6">
+      <div className="marquee flex w-max">
+        {row(false)}
+        {row(true)}
+      </div>
+    </section>
+  );
+}
+
+const safety = [
+  { icon: KeyRound, title: "A code for every handover", text: "The rider hands over only when the person at the door gives the delivery code." },
+  { icon: MapPin, title: "Live on the map, start to finish", text: "Every delivery is tracked from pickup to door, so you always know where it is." },
+  { icon: BadgeCheck, title: "Riders checked before they ride", text: "Tolo riders are verified before they take their first delivery." },
+  { icon: Headset, title: "Support that sees the whole trip", text: "Each delivery keeps its own timeline, so help starts from what happened, not from scratch." },
+];
+
+export function SafetyBand() {
+  return (
+    <section className="px-4 sm:px-6">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-night px-8 py-20 text-white sm:px-12">
+        {/* the logo's lime dot, very large and quiet */}
+        <div aria-hidden className="absolute -right-24 -top-24 size-80 rounded-full border-[48px] border-white/[0.04]" />
+        <div aria-hidden className="absolute right-20 top-20 size-6 rounded-full bg-lime" />
+        <Reveal className="relative max-w-2xl">
+          <p className="text-sm font-medium text-lime">Safety</p>
+          <h2 className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.025em] sm:text-[44px]">Handed to the right person, every time</h2>
+        </Reveal>
+        <div className="relative mt-14 grid gap-px overflow-hidden rounded-[20px] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          {safety.map(({ icon: Icon, title, text }, i) => (
+            <Reveal key={title} delay={i * 0.07} className="h-full bg-night p-7">
+              <Icon size={22} strokeWidth={1.5} className="text-lime" />
+              <h3 className="mt-8 text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-white/65">{text}</p>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal className="relative mt-10">
+          <Link href="/safety" className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-lime">
+            How Tolo keeps deliveries safe <ArrowRight size={16} strokeWidth={1.5} />
+          </Link>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function WaysIn() {
+  return (
+    <section className="mx-auto grid max-w-7xl gap-4 px-6 py-24 sm:px-8 lg:grid-cols-2">
+      <Reveal className="h-full">
+        <RiderPanel />
+      </Reveal>
+      <Reveal delay={0.1} className="h-full">
+        <div className="flex h-full flex-col rounded-[28px] bg-lavender p-8">
+          <div className="flex items-center gap-2 text-sm font-medium text-primary">
+            <Building2 size={16} strokeWidth={1.75} /> Tolo Business
+          </div>
+          <h3 className="mt-6 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink">Deliveries for your shop, restaurant or office</h3>
+          <ul className="mt-8 grid flex-1 content-start gap-4 border-t border-primary/15 pt-6">
+            {["Send to your customers across the city, every day", "Follow every order live, like any Tolo delivery", "One place for your deliveries and what they cost"].map((t) => (
+              <li key={t} className="flex gap-3 text-[15px] leading-6 text-ink-2">
+                <span className="mt-2.5 h-px w-3 shrink-0 bg-primary" />
+                {t}
+              </li>
+            ))}
+          </ul>
+          <Link href="/business" className={`${buttonPrimary} mt-10 self-start`}>
+            Tolo for business <ArrowRight size={16} strokeWidth={1.5} />
+          </Link>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+const faqs = [
+  { q: "How much does a delivery cost?", a: "You see the fare in birr as soon as you set pickup and drop-off, before you book and before a rider is assigned. No surprises at the door." },
+  { q: "How do I pay?", a: "From your Tolo wallet, right in the app." },
+  { q: "What is the delivery code?", a: "Every delivery gets its own code. The rider hands the item over only when the person receiving it gives that code, so it reaches the right hands." },
+  { q: "Can I follow my delivery?", a: "Yes. Your rider moves on the map street by street, and the arrival time updates as they ride." },
+  { q: "What can't I send?", a: "Anything illegal or dangerous, and anything too big or heavy for one rider to carry. If you are not sure, ask Support before you book." },
+  { q: "How do I become a Tolo rider?", a: "Start on the Ride with Tolo page. Once you are verified, you go online whenever you want to work." },
+];
+
+export function FaqSection() {
+  return (
+    <section id="faq" className="mx-auto grid max-w-7xl gap-12 px-6 pb-24 sm:px-8 lg:grid-cols-[1fr_1.6fr]">
+      <Reveal>
+        <Eyebrow>Questions</Eyebrow>
+        <h2 className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[44px]">Good to know</h2>
+        <p className="mt-4 max-w-sm text-[15px] leading-7 text-ink-2">
+          Something else? <Link href="/support" className="font-semibold text-primary hover:underline">Ask Support</Link>
+        </p>
+      </Reveal>
+      <Reveal delay={0.1}>
+        <Faq items={faqs} />
+      </Reveal>
     </section>
   );
 }

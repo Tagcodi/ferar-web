@@ -43,6 +43,9 @@ html {
   scroll-behavior: smooth;
 }
 
+/* anchors land below the sticky header */
+section[id] { scroll-margin-top: 4rem; }
+
 body {
   background: var(--paper);
   color: var(--ink);
@@ -56,6 +59,17 @@ body {
   border-radius: 8px;
 }
 
+/* neighbourhood strip: two identical rows, slide one row's width, loop */
+.marquee { animation: marquee 45s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-mask { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+
+/* live status ring around a LiveDot */
+.ping { animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .marquee, .ping { animation: none; }
 }

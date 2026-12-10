@@ -2,5 +2,17 @@ import { FeatureList, PageCta, PageHero } from "@/components/Sections";
 import { PageShell } from "@/components/Site";
 
 export default function SafetyPage() {
-  return <PageShell><PageHero badge="Safety and trust" title="Safety built into every delivery" text="Tolo combines verified roles, real time tracking, admin audit trails, delivery events, and emergency focused workflows so operations can move fast without going blind." /><FeatureList items={[{title:"Verified roles",text:"Customers, riders, and admins use role based access so every action has context and accountability."},{title:"Delivery events",text:"Each delivery has status history and timeline data for support, review, and dispute handling."},{title:"SOS ready",text:"Rider and delivery safety flows are represented in the platform model and realtime layer."}]} /><PageCta /></PageShell>;
+  return (
+    <PageShell>
+      <PageHero badge="Safety" title="Handed to the right person, every time" text="Every Tolo delivery is tracked, coded and recorded, so senders, receivers and riders all know what is happening." />
+      <FeatureList
+        items={[
+          { title: "A code for every handover", text: "The rider hands over only when the person at the door gives the delivery code." },
+          { title: "Verified riders", text: "Riders are checked before their first delivery, and every trip is rated." },
+          { title: "A timeline for every trip", text: "Each delivery keeps its own history, so Support can see exactly what happened if something goes wrong." },
+        ]}
+      />
+      <PageCta />
+    </PageShell>
+  );
 }
