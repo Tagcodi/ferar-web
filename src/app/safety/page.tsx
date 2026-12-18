@@ -1,5 +1,8 @@
 import { FeatureList, PageCta, PageHero } from "@/components/Sections";
 import { PageShell } from "@/components/Site";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata("/safety", "Safety on every delivery", "How Tolo keeps deliveries safe: verified riders, live tracking, a code for every handover and a timeline for every trip.");
 
 export default function SafetyPage() {
   return (

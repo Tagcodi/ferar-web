@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 const jakarta = localFont({
   src: "./PlusJakartaSans.ttf",
@@ -16,14 +17,15 @@ const ethiopic = Noto_Sans_Ethiopic({
 });
 
 export const metadata: Metadata = {
-  title: "Tolo — Anything, across Addis. Fast.",
-  description:
-    "Send packages, food, groceries and documents across Addis Ababa, and follow your Tolo rider live on the map.",
-  openGraph: {
-    title: "Tolo — Anything, across Addis. Fast.",
-    description: "On-demand delivery across Addis Ababa with live rider tracking.",
-    type: "website",
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Tolo | Delivery across Addis Ababa, fast", template: "%s | Tolo" },
+  description: SITE_DESCRIPTION,
+  applicationName: "Tolo",
+  keywords: ["delivery Addis Ababa", "courier Addis Ababa", "same day delivery Ethiopia", "package delivery", "Tolo", "ቶሎ"],
+  alternates: { canonical: "/" },
+  openGraph: { siteName: "Tolo", locale: "en_ET", type: "website", url: "/" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({
