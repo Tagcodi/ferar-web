@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/Sections";
 import { PageShell } from "@/components/Site";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata("/support", "Support", "Help with a Tolo delivery, a payment, riding with Tolo or Tolo Business.");
 
 const routes = [
   { title: "Customers", text: "Questions about a delivery, a payment or your wallet. Keep your delivery code ready.", href: "/customer", cta: "Sending with Tolo" },

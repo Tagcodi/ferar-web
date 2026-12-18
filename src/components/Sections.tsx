@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, FileText, Headset, KeyRound, MapPin, Package, ShoppingBasket, Tag, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, FileText, Headset, KeyRound, Languages, MapPin, MessageSquareText, Package, Route, ShoppingBasket, Tag, Undo2, UtensilsCrossed } from "lucide-react";
+import { AppPhone } from "./AppPhone";
 import { LiveDot, Wordmark } from "./Brand";
-import { DeliveryCard } from "./DeliveryCard";
 import { Faq } from "./Faq";
 import { Headline, Parallax, Reveal } from "./Motion";
 import { steps } from "./steps";
@@ -41,11 +41,12 @@ export function Hero() {
         </Reveal>
       </div>
       <Reveal delay={0.2} className="relative">
-        {/* soft Jacaranda and lime shapes behind the card, echoing the logo's dot */}
-        <div aria-hidden className="absolute -right-6 -top-6 size-40 rounded-full bg-lavender sm:-right-10 sm:-top-10 sm:size-56" />
-        <div aria-hidden className="absolute -bottom-5 -left-5 size-20 rounded-full bg-lime/70" />
-        <Parallax distance={30} className="relative">
-          <DeliveryCard />
+        {/* soft Jacaranda and lime shapes behind the phones, echoing the logo's dot */}
+        <div aria-hidden className="absolute right-0 top-[6%] aspect-square w-[62%] rounded-full bg-lavender" />
+        <div aria-hidden className="absolute bottom-[4%] left-[4%] size-20 rounded-full bg-lime/70" />
+        <Parallax distance={30} className="relative mx-auto w-[min(100%,480px,calc((100svh-8rem)*0.72))] min-w-[280px]">
+          <AppPhone screens={["home"]} eager className="absolute left-0 top-[9%] w-[52%] -rotate-6" />
+          <AppPhone screens={["track"]} eager className="relative ml-auto w-[62%]" />
         </Parallax>
       </Reveal>
     </section>
@@ -60,7 +61,7 @@ const sendables = [
 ];
 
 const promises = [
-  { icon: Tag, title: "The price before you book", text: "Set pickup and drop-off and you see the fare in birr before a rider is assigned." },
+  { icon: Tag, title: "The price before you book", text: "Priced by the real road distance and your package size, in birr, before a rider is assigned." },
   { icon: MapPin, title: "Your rider on the map", text: "Watch the rider move street by street, with a live arrival time that updates as they ride." },
   { icon: KeyRound, title: "A code for every delivery", text: "Each delivery gets its own code, so it is handed to the right person." },
 ];
@@ -102,6 +103,48 @@ export function Sendables() {
   );
 }
 
+const updates = [
+  { icon: Route, title: "Up to 6 drop-offs in one order", text: "Send to several people on one trip. Each stop has its own receiver, package and code, and you see the price for every stop you add." },
+  { icon: MessageSquareText, title: "Receivers follow it too", text: "Everyone you send to gets an SMS link to watch the rider live. No app needed." },
+  { icon: Undo2, title: "Back to you if nobody answers", text: "If no one is there, the rider waits a few minutes, then brings the package back to you." },
+  { icon: Languages, title: "Tolo in Amharic", text: "Use the app in Amharic or English, whichever you prefer." },
+];
+
+/** What changed in the app lately, told next to the real route screen. */
+export function NewInTolo() {
+  return (
+    <section id="new" className="mx-auto max-w-7xl px-6 py-24 sm:px-8">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-center lg:gap-20">
+        <Reveal className="relative order-2 lg:order-1">
+          <div aria-hidden className="absolute inset-x-[12%] top-[8%] aspect-square rounded-full bg-lavender" />
+          <div className="relative mx-auto grid w-[min(100%,420px)] grid-cols-2 items-start gap-4">
+            <AppPhone screens={["route"]} className="mt-12" />
+            <AppPhone screens={["price"]} />
+          </div>
+        </Reveal>
+        <div className="order-1 lg:order-2">
+          <Reveal className="max-w-xl">
+            <Eyebrow>New in Tolo</Eyebrow>
+            <h2 className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[44px]">One trip, many doors</h2>
+            <p className="mt-4 text-[17px] leading-8 text-ink-2">Book once and the rider delivers to every stop in turn, while you and each receiver follow along.</p>
+          </Reveal>
+          <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {updates.map(({ icon: Icon, title, text }, i) => (
+              <Reveal key={title} delay={i * 0.05}>
+                <span className="grid size-10 place-items-center rounded-[12px] bg-lavender text-primary">
+                  <Icon size={18} strokeWidth={1.5} />
+                </span>
+                <h3 className="mt-4 text-lg font-semibold text-ink">{title}</h3>
+                <p className="mt-1.5 text-[15px] leading-7 text-ink-2">{text}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Static "How it works": shown instead of the pinned phone story when reduced motion is on. */
 export function HowItWorks() {
   return (
@@ -129,7 +172,7 @@ export function HowItWorks() {
         </ol>
       </div>
       <Reveal delay={0.1}>
-        <DeliveryCard />
+        <AppPhone screens={["code"]} className="mx-auto w-[min(320px,72vw)]" />
       </Reveal>
     </section>
   );
@@ -300,8 +343,12 @@ export function WaysIn() {
 }
 
 const faqs = [
-  { q: "How much does a delivery cost?", a: "You see the fare in birr as soon as you set pickup and drop-off, before you book and before a rider is assigned. No surprises at the door." },
-  { q: "How do I pay?", a: "From your Tolo wallet, right in the app." },
+  { q: "How much does a delivery cost?", a: "The fare depends on the road distance and the package size. You see it in birr as soon as you set pickup and drop-off, before you book. Each extra drop-off adds to the price, and you see that too." },
+  { q: "Can I send to several places at once?", a: "Yes. One order can have up to 6 drop-offs, each with its own receiver and package, up to 15 kg in total for one rider." },
+  { q: "Does the receiver need the app?", a: "No. Each receiver gets an SMS with a link to follow the rider live and their own delivery code." },
+  { q: "What if nobody is there to receive it?", a: "The rider waits a few minutes, then brings the package back to you. A return fee may apply, and you see it in the app." },
+  { q: "How do I pay?", a: "Cash to the rider, or from your Tolo wallet, right in the app." },
+  { q: "Is Tolo in Amharic?", a: "Yes. The Tolo app works in Amharic and English. Switch any time in your profile." },
   { q: "What is the delivery code?", a: "Every delivery gets its own code. The rider hands the item over only when the person receiving it gives that code, so it reaches the right hands." },
   { q: "Can I follow my delivery?", a: "Yes. Your rider moves on the map street by street, and the arrival time updates as they ride." },
   { q: "What can't I send?", a: "Anything illegal or dangerous, and anything too big or heavy for one rider to carry. If you are not sure, ask Support before you book." },
