@@ -76,22 +76,15 @@ jobs:
 
       - name: Deploy to VPS
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          password: ${{ secrets.VPS_PASSWORD }}
-          envs: GHCR_TOKEN,GHCR_USER
-          script: |
-            set -e
-            # separate config so the server's own ghcr login for other apps is untouched
-            export DOCKER_CONFIG=$(mktemp -d)
-            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
-            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            cd /opt/ferar-web
-            sed -i 's#image: .*ferar-web:.*#image: ghcr.io/tagcodi/ferar-web:latest#' docker-compose.yml
-            docker compose pull
-            docker compose up -d --remove-orphans
+        # The key is forced to /opt/ferar-web/deploy.sh on the server, so it can only pull and restart the site.
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s %s\n' "$GHCR_USER" "$GHCR_TOKEN" | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o ConnectTimeout=20 "root@$VPS_HOST"
         env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
