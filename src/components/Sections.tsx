@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, FileText, Headset, KeyRound, Languages, MapPin, MessageSquareText, Package, Route, ShoppingBasket, Tag, Undo2, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, Download as DownloadIcon, FileText, Headset, KeyRound, Languages, MapPin, MessageSquareText, Package, Route, ShoppingBasket, Tag, Undo2, UtensilsCrossed } from "lucide-react";
 import { AppPhone } from "./AppPhone";
 import { LiveDot, Wordmark } from "./Brand";
 import { Faq } from "./Faq";
@@ -205,29 +205,24 @@ function RiderPanel() {
   );
 }
 
-const AppleIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.42c1.39.07 2.35.76 3.16.78 1.2-.25 2.35-1 3.56-.84 1.5.19 2.63.89 3.37 2.21-3.07 1.84-2.56 5.91.44 7.1-.51 1.38-1.19 2.75-2.53 3.61zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" /></svg>
-);
-const PlayIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M3.6 1.8 13.8 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1Zm11.6 11.6 2.4 2.4-11 6.3 8.6-8.7Zm3.9-4 2.6 1.5c.8.5.8 1.7 0 2.2l-2.6 1.5-2.7-2.6 2.7-2.6ZM6.6 1.9l11 6.3-2.4 2.4-8.6-8.7Z" /></svg>
-);
-
 export function Download() {
   return (
-    <section id="download" className="px-4 pb-4 sm:px-6 sm:pb-6">
+    <section id="download" className="scroll-mt-20 px-4 pb-4 sm:px-6 sm:pb-6">
       <div className="mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-primary">
         <div className="grid items-center gap-12 px-8 py-16 sm:px-12 lg:grid-cols-[1fr_auto] lg:py-20">
           <Reveal>
-            <h2 className="max-w-xl text-[36px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[52px]">Your next delivery is a few taps away</h2>
-            <p className="mt-5 max-w-md text-lg leading-8 text-white/80">Get Tolo for iPhone or Android and send your first delivery today.</p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <a href="#" className="inline-flex h-12 items-center gap-2 rounded-[14px] bg-white px-5 text-[15px] font-semibold text-night transition-[background-color,transform] duration-150 ease-brand hover:bg-lavender active:scale-[0.98]">
-                <AppleIcon /> App Store
+            <h2 className="max-w-xl text-[36px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[52px]">Try the Tolo Android beta</h2>
+            <p className="mt-5 max-w-md text-lg leading-8 text-white/90">Choose Customer to send a package or Rider to make deliveries. Open the downloaded APK on your Android phone to install it.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="/downloads/tolo-customer-beta.apk" download className="inline-flex min-h-12 items-center gap-2 rounded-[14px] bg-white px-5 py-3 text-[15px] font-semibold text-night hover:bg-lavender">
+                <DownloadIcon size={18} aria-hidden /> Customer APK · 54 MB
               </a>
-              <a href="#" className="inline-flex h-12 items-center gap-2 rounded-[14px] bg-night px-5 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 ease-brand hover:bg-night-2 active:scale-[0.98]">
-                <PlayIcon /> Google Play
+              <a href="/downloads/tolo-rider-beta.apk" download className="inline-flex min-h-12 items-center gap-2 rounded-[14px] bg-night px-5 py-3 text-[15px] font-semibold text-white hover:bg-night-2">
+                <DownloadIcon size={18} aria-hidden /> Rider APK · 69 MB
               </a>
             </div>
+            <h3 className="mt-8 font-semibold text-white">Beta sign-in</h3>
+            <p className="mt-2 max-w-md leading-7 text-white/90">Enter your Ethiopian phone number and the one-time code sent by SMS. For testing, use sample details and avoid placing real orders.</p>
           </Reveal>
           <Reveal delay={0.1} className="hidden lg:block [&_svg]:-rotate-6 [&_svg]:transition-transform [&_svg]:duration-500 [&_svg]:ease-brand hover:[&_svg]:rotate-0 hover:[&_svg]:scale-105">
             {/* the app icon from brand/logo/tolo-icon.svg, at scale */}
