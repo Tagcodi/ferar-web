@@ -57,6 +57,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Restore verified Android betas from the private registry
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          source=$(docker create ghcr.io/tagcodi/ferar-web@sha256:9d0f2668e3c94c1924ed661d515b5b991361aa78f41f296023059716ccc57476)
+          trap 'docker rm "$source"' EXIT
+          docker cp "$source:/app/public/downloads" public/
+          sha256sum --check <<'CHECKSUMS'
+          b0e6d6c3ebfd3915553e734366afe9105566cd0b706ae78a373b1676a1b67d21  public/downloads/tolo-customer-beta.apk
+          12fc0597e88f3cec24e6cf8f6227c8b63c462fa420d1ece9a603ea67b9f3519e  public/downloads/tolo-rider-beta.apk
+          CHECKSUMS
+
       - name: Build image
         uses: docker/build-push-action@v5
         with:
