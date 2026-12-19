@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, Download as DownloadIcon, FileText, Headset, KeyRound, Languages, MapPin, MessageSquareText, Package, Route, ShoppingBasket, Tag, Undo2, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, FileText, Headset, KeyRound, Languages, MapPin, MessageSquareText, Package, Route, ShoppingBasket, Tag, Undo2, UtensilsCrossed } from "lucide-react";
 import { AppPhone } from "./AppPhone";
 import { LiveDot, Wordmark } from "./Brand";
 import { Faq } from "./Faq";
@@ -211,18 +211,8 @@ export function Download() {
       <div className="mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-primary">
         <div className="grid items-center gap-12 px-8 py-16 sm:px-12 lg:grid-cols-[1fr_auto] lg:py-20">
           <Reveal>
-            <h2 className="max-w-xl text-[36px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[52px]">Try the Tolo Android beta</h2>
-            <p className="mt-5 max-w-md text-lg leading-8 text-white/90">Choose Customer to send a package or Rider to make deliveries. Open the downloaded APK on your Android phone to install it.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="/downloads/tolo-customer-beta.apk" download className="inline-flex min-h-12 items-center gap-2 rounded-[14px] bg-white px-5 py-3 text-[15px] font-semibold text-night hover:bg-lavender">
-                <DownloadIcon size={18} aria-hidden /> Customer APK · 54 MB
-              </a>
-              <a href="/downloads/tolo-rider-beta.apk" download className="inline-flex min-h-12 items-center gap-2 rounded-[14px] bg-night px-5 py-3 text-[15px] font-semibold text-white hover:bg-night-2">
-                <DownloadIcon size={18} aria-hidden /> Rider APK · 69 MB
-              </a>
-            </div>
-            <h3 className="mt-8 font-semibold text-white">Beta sign-in</h3>
-            <p className="mt-2 max-w-md leading-7 text-white/90">Enter your Ethiopian phone number and the one-time code sent by SMS. For testing, use sample details and avoid placing real orders.</p>
+            <h2 className="max-w-xl text-[36px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[52px]">Tolo Android beta</h2>
+            <p className="mt-5 max-w-md text-lg leading-8 text-white/90">Customer and Rider downloads are temporarily paused for a security update.</p>
           </Reveal>
           <Reveal delay={0.1} className="hidden lg:block [&_svg]:-rotate-6 [&_svg]:transition-transform [&_svg]:duration-500 [&_svg]:ease-brand hover:[&_svg]:rotate-0 hover:[&_svg]:scale-105">
             {/* the app icon from brand/logo/tolo-icon.svg, at scale */}
