@@ -33,3 +33,18 @@ export function AppPhone({ screens, active = 0, className = "", eager = false }:
     </div>
   );
 }
+
+/** The same phone with a real side to it, turned in space. `rotate` is any CSS rotation; children float above the glass. */
+export function DeepPhone({ rotate, className = "", children, ...phone }: { screens: readonly AppScreen[]; active?: number; rotate: string; className?: string; children?: React.ReactNode }) {
+  return (
+    <div className={`[perspective:1400px] ${className}`}>
+      <div className="relative transition-transform duration-[900ms] ease-brand [transform-style:preserve-3d]" style={{ transform: rotate }}>
+        {[-24, -20, -16, -12, -8, -4].map((z) => (
+          <div key={z} aria-hidden className={`absolute inset-0 rounded-[14.5%/7%] ${z === -24 ? "bg-night shadow-[0_60px_90px_-20px_rgba(20,17,43,0.55)]" : "bg-[#3a3458]"}`} style={{ transform: `translateZ(${z}px)` }} />
+        ))}
+        <AppPhone {...phone} />
+        {children}
+      </div>
+    </div>
+  );
+}

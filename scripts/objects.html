@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- Source of the pictures in public/3d. Render them again with scripts/render-objects.py. -->
+<style>@font-face{font-family:J;src:url(/src/app/PlusJakartaSans.ttf);font-weight:200 800}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+await document.fonts.load('800 100px J');
+const C = { violet: '#5B3DF5', night: '#14112B', lime: '#C8F560', lav: '#E9E4FF', white: '#ffffff', kraft: '#e0aa6a' };
+const mat = (color, o = {}) => new T.MeshPhysicalMaterial({ color, roughness: .45, clearcoat: .35, clearcoatRoughness: .35, ...o });
+const mesh = (g, m, p = [0, 0, 0], r = [0, 0, 0]) => { const o = new T.Mesh(g, typeof m === 'string' ? mat(m) : m); o.position.set(...p); o.rotation.set(...r); o.castShadow = o.receiveShadow = true; return o; };
+const box = (w, h, d, m, p, r, b = .04) => mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(b, w / 2.01, h / 2.01, d / 2.01)), m, p, r);
+const cyl = (a, b, h, m, p, r) => mesh(new T.CylinderGeometry(a, b, h, 64), m, p, r);
+const ball = (r, m, p) => mesh(new T.SphereGeometry(r, 48, 32), m, p);
+const pipe = (pts, r, m, closed = false) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)), closed, 'centripetal'), 200, r, 20, closed), m);
+const group = (...a) => { const g = new T.Group(); g.add(...a); return g; };
+const put = (o, p, r = [0, 0, 0], s = 1) => { o.position.set(...p); o.rotation.set(...r); o.scale.setScalar(s); return o; };
+function print(w, h, draw, p, r) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024 * h / w; draw(c.getContext('2d'), c.width, c.height);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16;
+  const m = mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .5 }), p, r); m.castShadow = false; return m;
+}
+const glyph = (stroke, dot) => (x, w) => {
+  x.translate(w * .5, w * .5); x.scale(w / 860, w / 860); x.translate(-538, -506);
+  x.strokeStyle = stroke; x.lineWidth = 124; x.lineCap = x.lineJoin = 'round';
+  x.stroke(new Path2D('M410 236 V610 Q410 776 576 776 H612 M292 432 H556')); x.fillStyle = dot; x.beginPath(); x.arc(730, 432, 84, 0, 7); x.fill();
+};
+function extrude(shape, depth, bevel, m) { const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 6, curveSegments: 32 }); return mesh(g, m); }
+const rr = (w, h, r) => { const s = new T.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.absarc(x - r, y - r, r, 0, Math.PI / 2); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5); return s; };
+
+function parcel(w = 1.7, h = 1.15, d = 1.35, body = C.kraft, tape = C.violet) {
+  const label = Math.min(w, d) * .36;
+  return group(box(w, h, d, mat(body, { clearcoat: 0, roughness: .75 }), [0, h / 2, 0], undefined, .035), box(w * .2, h * 1.004 + .01, d + .012, mat(tape, { clearcoat: .8 }), [0, h / 2, 0], undefined, .03),
+    print(label, label, glyph(body === C.violet ? C.white : C.night, body === C.violet ? C.lime : C.violet), [w * .31, h * .36, d / 2 + .012]));
+}
+const pin = (color, dot, h = .55) => group(cyl(.025, .025, h, C.night, [0, h / 2, 0]), ball(.17, color, [0, h + .12, 0]), ball(.075, dot, [.05, h + .16, .13]));
+
+const objects = {
+  parcel: () => { const a = parcel(), b = put(parcel(.95, .62, .8, C.violet, C.lime), [-.12, 1.15, .02], [0, .45, 0]); return group(a, b); },
+  food: () => {
+    const g = group(), paper = mat(C.lav, { clearcoat: 0, roughness: .8, side: T.DoubleSide }), w = 1.3, h = 1.65, d = .82;
+    g.add(box(w, h, d, paper, [0, h / 2, 0], undefined, .02), box(w - .08, .02, d - .08, mat('#b9aeea', { roughness: 1, clearcoat: 0 }), [0, h, 0], undefined, .005));
+    for (const z of [d / 2 - .06, -d / 2 + .06]) g.add(pipe([[-.3, h - .05, z], [-.28, h + .28, z], [0, h + .42, z], [.28, h + .28, z], [.3, h - .05, z]], .03, C.violet));
+    g.add(print(.8, .8, glyph(C.night, C.violet), [0, h * .47, d / 2 + .004]));
+    const bowl = mesh(new T.LatheGeometry([[0, 0], [.3, 0], [.36, .05], [.52, .36], [.55, .46], [.5, .46], [.46, .36], [0, .3]].map((p) => new T.Vector2(...p)), 80), mat(C.lime, { side: T.DoubleSide }));
+    const lid = mesh(new T.SphereGeometry(.52, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), mat(C.white), [0, .46, 0]); lid.scale.y = .42;
+    g.add(put(group(bowl, lid, ball(.07, C.night, [0, .72, 0])), [.72, 0, .82]));
+    return g;
+  },
+  groceries: () => {
+    const g = group(), w = 1.9, d = 1.25, slat = (y) => { for (const [a, b, p] of [[w, .07, [0, y, d / 2]], [w, .07, [0, y, -d / 2]], [.07, d, [w / 2, y, 0]], [.07, d, [-w / 2, y, 0]]]) g.add(box(a, .24, b, C.violet, p, undefined, .03)); };
+    [.16, .46, .76].forEach(slat); g.add(box(w, .06, d, '#3f28c4', [0, .05, 0]), box(w - .1, .4, d - .1, '#2f1fa0', [0, .5, 0]));
+    for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(box(.12, .92, .12, '#4a2ee0', [x * (w / 2 - .03), .46, z * (d / 2 - .03)], undefined, .03));
+    const red = mat('#f2553d', { clearcoat: 1, roughness: .25 }), orange = mat('#ff9d2e', { roughness: .5 }), leaf = mat('#5fae3a', { roughness: .6 });
+    for (const [x, z, y, m, r] of [[-.62, .3, .92, red, .25], [-.16, .36, .92, red, .24], [-.42, -.08, 1.04, red, .24], [.3, .34, .92, orange, .25], [.7, .3, .92, orange, .24]]) { g.add(ball(r, m, [x, y, z])); if (m === red) g.add(mesh(new T.ConeGeometry(.09, .04, 5), leaf, [x, y + r, z])); }
+    for (const [x, a] of [[.32, -.12], [.62, -.34]]) { const b = mesh(new T.CapsuleGeometry(.15, 1.05, 12, 32), mat('#e3a458', { roughness: .7, clearcoat: 0 }), [x, 1.32, -.25], [-.12, 0, a]); g.add(b); for (const y of [-.3, 0, .3]) { const s = mesh(new T.CapsuleGeometry(.025, .16, 6, 12), mat('#f7dba9'), [.02, y, .142], [0, 0, 1]); b.add(s); } }
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, l = ball(.2, leaf, [-.5 + Math.cos(a) * .17, 1.18 + (i % 3) * .15, -.34 + Math.sin(a) * .13]); l.scale.set(1, 1.35, .7); l.rotation.set(Math.sin(a) * .5, a, Math.cos(a) * .4); g.add(l); }
+    return g;
+  },
+  documents: () => {
+    const g = group(), w = 1.9, h = 1.28;
+    const sheet = (m, p, r) => put(box(1.5, 1.7, .03, m, undefined, undefined, .012), p, r);
+    g.add(sheet(C.white, [-.12, 1.2, -.08], [0, 0, .07]));
+    for (let i = 0; i < 3; i++) g.add(box(i === 0 ? .55 : .95, .05, .012, i === 0 ? C.violet : '#cfc8ee', [i === 0 ? -.48 : -.29, 1.78 - i * .17, -.056], [0, 0, .07], .006));
+    g.add(box(w, h, .16, C.violet, [0, h / 2, .02], undefined, .05));
+    const flap = new T.Shape(); flap.moveTo(-w / 2 + .1, 0); flap.lineTo(w / 2 - .1, 0); flap.lineTo(.08, -.66); flap.quadraticCurveTo(0, -.72, -.08, -.66); flap.closePath();
+    const f = extrude(flap, .02, .015, '#7359ff'); f.position.set(0, h - .06, .11); g.add(f);
+    g.add(cyl(.2, .2, .07, C.lime, [0, h - .72, .17], [Math.PI / 2, 0, 0]), print(.24, .24, glyph(C.night, C.violet), [0, h - .72, .21]));
+    return put(g, [0, 0, 0], [-.1, 0, 0]);
+  },
+  helmet: () => {
+    const g = group(), s = mat(C.violet, { clearcoat: 1, roughness: .2, side: T.DoubleSide });
+    const shell = mesh(new T.SphereGeometry(1, 96, 64, 0, Math.PI * 2, 0, Math.PI * .64), s); shell.scale.set(.96, 1, 1.1);
+    // the opening for the face is a dark visor laid over the shell
+    const visor = mesh(new T.SphereGeometry(1.03, 96, 48, Math.PI * .1, Math.PI * .8, Math.PI * .34, Math.PI * .24), mat('#17132f', { clearcoat: 1, roughness: .06, side: T.DoubleSide })); visor.scale.set(.96, 1, 1.12);
+    const stripe = mesh(new T.TorusGeometry(1.0, .05, 16, 120, Math.PI * .98), mat(C.lime, { clearcoat: 1 }), [0, 0, 0], [0, Math.PI / 2, 0]); stripe.scale.set(1.1, 1, 2.2); stripe.rotation.z = .0;
+    const a = Math.PI * .64, rimR = Math.sin(a), rim = mesh(new T.TorusGeometry(rimR, .055, 20, 120), C.night, [0, Math.cos(a), 0], [Math.PI / 2, 0, 0]); rim.scale.set(.96, 1.1, 1);
+    g.add(shell, visor, rim); for (const x of [-1, 1]) g.add(cyl(.16, .16, .1, C.lime, [x * .97, .02, .12], [0, 0, Math.PI / 2]));
+    const band = mesh(new T.SphereGeometry(1.012, 48, 48, Math.PI * .5 - .13, .26, .02, Math.PI * .31), mat(C.lime, { clearcoat: 1, side: T.DoubleSide })); band.scale.set(.96, 1, 1.1);
+    const back = mesh(new T.SphereGeometry(1.012, 48, 48, Math.PI * 1.5 - .13, .26, .02, Math.PI * .6), mat(C.lime, { clearcoat: 1, side: T.DoubleSide })); back.scale.set(.96, 1, 1.1); g.add(band, back);
+    return put(g, [0, .48, 0], [0, .15, 0]);
+  },
+  shop: () => {
+    const g = group(), w = 2.1, d = 1.3;
+    g.add(box(w + .24, .12, d + .5, '#d8d0ff', [0, .06, .1]), box(w, 1.55, d, C.white, [0, .88, 0], undefined, .05), box(w + .08, .2, d + .08, C.violet, [0, 1.72, 0], undefined, .05));
+    g.add(box(.98, .7, .06, mat('#2a2350', { clearcoat: 1, roughness: .08 }), [-.42, .78, d / 2 + .01], undefined, .03), box(1.1, .08, .16, C.violet, [-.42, .39, d / 2 + .05]));
+    g.add(box(.56, 1.02, .06, C.violet, [.62, .63, d / 2 + .01], undefined, .03), box(.4, .5, .04, mat('#2a2350', { clearcoat: 1, roughness: .08 }), [.62, .8, d / 2 + .04], undefined, .02), ball(.035, C.lime, [.42, .5, d / 2 + .06]));
+    const n = 7, sw = (w + .1) / n;
+    for (let i = 0; i < n; i++) { const c = i % 2 ? C.white : C.lime, x = -(w + .1) / 2 + sw * (i + .5); g.add(box(sw, .05, .62, c, [x, 1.38, d / 2 + .25], [.5, 0, 0], .01)); g.add(mesh(new T.CylinderGeometry(sw / 2, sw / 2, .05, 32, 1, false, Math.PI / 2, Math.PI), c, [x, 1.235, d / 2 + .525], [Math.PI / 2, Math.PI, 0])); }
+    g.add(put(parcel(.44, .32, .38, C.kraft, C.violet), [-.72, .12, 1.0], [0, .3, 0]), put(parcel(.3, .24, .28, C.violet, C.lime), [-.28, .12, 1.05], [0, -.2, 0]));
+    return g;
+  },
+  code: () => {
+    const g = group();
+    [...'4821'].forEach((n, i) => { const t = group(box(1, 1.22, .42, C.lime, [0, 0, 0], undefined, .16), print(.8, .8, (x, w) => { x.fillStyle = C.night; x.font = `800 ${w * .92}px J`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, w / 2, w * .54); }, [0, 0, .213])); g.add(put(t, [(i - 1.5) * 1.13, .64 + [0, .16, .05, .2][i], [0, .1, -.04, .06][i]], [-.06, [.1, -.06, .08, -.1][i], [.05, -.04, .03, -.06][i]])); });
+    return g;
+  },
+  route: () => {
+    const g = group(); g.add(box(5.4, .22, 3.7, '#f3efff', [0, -.11, 0], undefined, .1));
+    // streets
+    for (const [w, d, x, z] of [[5.36, .3, 0, .55], [5.36, .2, 0, -1.05], [.26, 3.66, -1.1, 0], [.26, 3.66, 1.25, 0]]) { const m = box(w, .012, d, mat(C.white, { clearcoat: 0 }), [x, .004, z], undefined, .004); m.castShadow = false; g.add(m); }
+    const house = (x, z, h, c, door) => { const a = group(box(.72, h, .62, c, [0, h / 2, 0], undefined, .04), box(.78, .08, .68, C.violet, [0, h + .02, 0], undefined, .03), box(.2, .36, .04, door, [0, .18, .315], undefined, .015)); for (const s of [-1, 1]) a.add(box(.14, .16, .03, '#cfc6ff', [s * .22, h * .68, .31], undefined, .01)); return put(a, [x, 0, z]); };
+    const stops = [[-1.85, -.35], [-.35, -.35], [.5, -.35], [2, -.35], [.1, 1.45], [2.05, 1.45]];
+    stops.forEach(([x, z], i) => g.add(house(x, z, [.8, 1.05, .72, .95, .7, .82][i], C.white, C.lime)));
+    for (const [x, z, h] of [[-1.9, -1.5, .5], [-.3, -1.5, .7], [.55, -1.5, .4], [2, -1.5, .6]]) g.add(box(.7, h, .4, '#ddd5ff', [x, h / 2, z], undefined, .03));
+    const y = .07; g.add(pipe([[-2.45, y, 1.35], [-1.9, y, 1.3], [-1.35, y, .9], [-1.1, y, .55], [-.4, y, .5], [.4, y, .52], [1, y, .6], [1.25, y, 1.1], [1.25, y, 1.55]], .055, mat(C.violet, { emissive: C.violet, emissiveIntensity: .2 })));
+    g.add(pipe([[-1.1, y, .55], [-1.7, y, .47], [-1.85, y, .05]], .035, C.violet), pipe([[-.7, y, .5], [-.4, y, .4], [-.35, y, .05]], .035, C.violet), pipe([[.2, y, .5], [.48, y, .4], [.5, y, .05]], .035, C.violet), pipe([[1.1, y, .7], [1.6, y, .5], [1.95, y, .4], [2, y, .05]], .035, C.violet), pipe([[1.25, y, 1.55], [1.4, y, 1.75], [1.72, y, 1.72]], .035, C.violet));
+    stops.forEach(([x, z], i) => g.add(put(pin(C.lime, C.night, .22), [x, [.84, 1.09, .76, .99, .74, .86][i], z])));
+    g.add(put(parcel(.5, .36, .42, C.violet, C.lime), [-.02, .12, .55], [0, .12, 0])); g.add(cyl(.16, .16, .1, C.night, [-2.4, .05, 1.35]), cyl(.08, .08, .12, C.lime, [-2.4, .06, 1.35]));
+    return g;
+  },
+  icon: () => {
+    const g = group(), b = extrude(rr(1.86, 1.86, .41), .34, .07, mat(C.night, { clearcoat: 1, roughness: .28 })), k = 2 / 1024; b.position.z = -.4; g.add(b);
+    const v = (x, y) => [(x - 526) * k, (506 - y) * k, .1], r = 62 * k, w = mat(C.white, { clearcoat: .8 });
+    const stem = [v(410, 236), v(410, 420), v(410, 610), v(422, 690), v(462, 742), v(520, 770), v(576, 776), v(612, 776)], bar = [v(292, 432), v(400, 432), v(556, 432)];
+    for (const l of [stem, bar]) g.add(pipe(l, r, w), ball(r, w, l[0]), ball(r, w, l.at(-1)));
+    g.add(ball(84 * k, mat(C.lime, { clearcoat: 1 }), v(730, 432)));
+    return put(g, [0, 1, 0]);
+  },
+};
+// width, height, direction the camera looks from, dark = stands on a dark card, crop = trim the margin
+const views = {
+  parcel: [900, 900, [2.2, 1.9, 4]], food: [900, 900, [-1.6, 1.5, 4]], groceries: [900, 900, [1.5, 2.2, 4]], documents: [900, 900, [-1.9, 1.1, 4]],
+  helmet: [900, 900, [2.3, .7, 3.6]], shop: [1000, 900, [-1.8, 1.5, 4]], code: [1500, 760, [-1.3, .9, 4.4], true, true], route: [1700, 1200, [-2.2, 3.4, 4.2], false, true], icon: [900, 900, [-1.7, .5, 4]],
+};
+const R = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+R.toneMapping = T.NeutralToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.VSMShadowMap;
+const envScene = new T.Scene(); envScene.background = new T.Color('#8f8aa8');
+for (const [c, p, w, h, q] of [['#fff6e8', 5, 8, 6, [1, 8, 4]], ['#ffffff', 4, 3, 8, [-7, 2, 3]], ['#a690ff', 5, 6, 4, [6, 1, -5]]]) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(p), side: T.DoubleSide })); m.position.set(...q); m.lookAt(0, 0, 0); envScene.add(m); }
+const env = new T.PMREMGenerator(R).fromScene(envScene, .03).texture;
+window.names = Object.keys(objects);
+window.render = (name) => {
+  const [w, h, dir, dark, crop] = views[name], s = new T.Scene(), o = objects[name]();
+  s.environment = env; s.environmentIntensity = .85; s.add(o);
+  const ground = new T.Mesh(new T.PlaneGeometry(40, 40), new T.ShadowMaterial({ color: dark ? '#000000' : '#2a1b6b', opacity: name === 'route' ? 0 : dark ? .5 : .22 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
+  const key = new T.DirectionalLight('#fffaf2', 2.4); key.position.set(-1.8, 7, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 7; key.shadow.blurSamples = 24; key.shadow.bias = -.0005; key.shadow.normalBias = .015;
+  Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 16 }); const rim = new T.DirectionalLight('#a48fff', 2.4); rim.position.set(4, 2, -4); s.add(key, rim);
+  // fit: move back along the view line until every corner of the object is inside the picture
+  o.updateMatrixWorld(true); const pts = []; o.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) pts.push(new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)); });
+  const mid = new T.Box3().setFromPoints(pts).getCenter(new T.Vector3()), cam = new T.PerspectiveCamera(20, w / h, .1, 100), d = new T.Vector3(...dir).normalize();
+  for (let k = 3; k < 40; k += .1) { cam.position.copy(mid).addScaledVector(d, k); cam.lookAt(mid); cam.updateMatrixWorld(); if (pts.every((p) => { const q = p.clone().project(cam); return Math.abs(q.x) < (name === 'route' ? .97 : .84) && Math.abs(q.y) < (name === 'route' ? .97 : .84); })) break; }
+  R.setPixelRatio(1); R.setSize(w, h); R.render(s, cam);
+  if (!crop) return R.domElement.toDataURL('image/webp', .88);
+  // trim the empty margin, so the picture lines up with the text around it
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0);
+  const px = x.getImageData(0, 0, w, h).data; let l = w, t = h, r = 0, b = 0;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (px[(j * w + i) * 4 + 3] > 6) { l = Math.min(l, i); r = Math.max(r, i); t = Math.min(t, j); b = Math.max(b, j); }
+  const out = document.createElement('canvas'); out.width = r - l + 1; out.height = b - t + 1; out.getContext('2d').drawImage(c, -l, -t);
+  return out.toDataURL('image/webp', .88);
+};
+window.ready = true;
+</script>

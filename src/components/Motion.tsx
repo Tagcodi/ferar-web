@@ -1,7 +1,6 @@
 "use client";
 
-import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { useRef } from "react";
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -31,7 +30,7 @@ export function Headline({ text, accent, className = "" }: { text: string; accen
     <h1 className={className} aria-label={`${text} ${accent}`}>
       {words.map(({ w, a }, i) => (
         <span key={i} aria-hidden>
-          <span className="inline-block overflow-hidden pb-[0.1em] align-top">
+          <span className="inline-block overflow-hidden pb-[0.22em] -mb-[0.12em] align-top">
             <motion.span
               className={`inline-block ${a ? "text-primary" : ""}`}
               initial={{ y: "110%" }}
@@ -48,14 +47,23 @@ export function Headline({ text, accent, className = "" }: { text: string; accen
   );
 }
 
-/** Drifts its content up a little slower than the page scrolls. */
-export function Parallax({ children, distance = 60, className = "" }: { children: React.ReactNode; distance?: number; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+/** Leans its content towards the mouse, like something held in the hand. Still for touch and reduced motion. */
+export function Tilt({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [distance, -distance]);
+  const x = useSpring(0, { stiffness: 120, damping: 16 });
+  const y = useSpring(0, { stiffness: 120, damping: 16 });
   return (
-    <motion.div ref={ref} style={{ y }} className={className}>
+    <motion.div
+      className={className}
+      style={{ rotateX: x, rotateY: y, transformPerspective: 900 }}
+      onPointerMove={(e) => {
+        if (reduce || e.pointerType === "touch") return;
+        const b = e.currentTarget.getBoundingClientRect();
+        x.set(-14 * ((e.clientY - b.top) / b.height - 0.5));
+        y.set(18 * ((e.clientX - b.left) / b.width - 0.5));
+      }}
+      onPointerLeave={() => { x.set(0); y.set(0); }}
+    >
       {children}
     </motion.div>
   );
